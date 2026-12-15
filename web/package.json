@@ -1,0 +1,22 @@
+{
+  "name": "web",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@milkdown/crepe": "7.25.0",
+    "@milkdown/kit": "7.25.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.0",
+    "jsdom": "29.1.1"
+  }
+}

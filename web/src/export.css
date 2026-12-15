@@ -1,0 +1,248 @@
+/* Standalone HTML export (mdv.exportHTML). Not part of editor.css: export.ts
+   bundles this text, resolves every var(--mdv-*) against the LIGHT tokens of
+   theme.css, and inlines the result. Keep it free of @import and url(). */
+html {
+  background: var(--mdv-bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--mdv-bg);
+  color: var(--mdv-text);
+  font-family: var(--mdv-font-text);
+  font-size: var(--mdv-size-base);
+  line-height: var(--mdv-line);
+}
+
+.mdv-export {
+  max-width: var(--mdv-measure);
+  margin: 0 auto;
+  padding: 40px clamp(16px, 5vw, 32px) 64px;
+  overflow-wrap: anywhere;
+}
+
+p {
+  margin: 0.55em 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--mdv-font-display);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  margin: 1.4em 0 0.4em;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.mdv-export > :first-child {
+  margin-top: 0;
+}
+
+h1 {
+  font-size: 2.05em;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--mdv-accent-ink);
+}
+
+h2 {
+  font-size: 1.6em;
+  line-height: 1.25;
+  color: var(--mdv-accent-ink);
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid var(--mdv-line-color);
+}
+
+h3 {
+  font-size: 1.3em;
+  line-height: 1.3;
+  color: var(--mdv-accent-ink-2);
+}
+
+h4 {
+  font-size: 1.15em;
+  line-height: 1.35;
+}
+
+h5, h6 {
+  font-size: 1em;
+  line-height: 1.4;
+  color: var(--mdv-text-2);
+}
+
+a {
+  color: var(--mdv-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+strong {
+  font-weight: 650;
+}
+
+code {
+  color: var(--mdv-code-text);
+  background: var(--mdv-code-bg);
+  font-family: var(--mdv-font-code);
+  font-size: 0.86em;
+  padding: 0.12em 0.35em;
+  border-radius: var(--mdv-radius-s);
+}
+
+pre {
+  font-family: var(--mdv-font-code);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 0.9em 0;
+  padding: 10px 12px;
+  background: var(--mdv-pre-bg);
+  border: 1px solid var(--mdv-line-color);
+  border-radius: var(--mdv-radius-l);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+pre code {
+  color: var(--mdv-text);
+  background: none;
+  padding: 0;
+  font-size: inherit;
+  border-radius: 0;
+}
+
+blockquote {
+  margin: 0.8em 0;
+  padding-left: 15px;
+  border-left: 3px solid var(--mdv-accent-rule);
+  color: var(--mdv-quote-text);
+}
+
+hr {
+  height: 1px;
+  margin: 1.6em 0;
+  border: 0;
+  background: var(--mdv-line-strong);
+}
+
+ul, ol {
+  margin: 0.4em 0;
+  padding-left: 1.6em;
+}
+
+li > p {
+  margin: 0.1em 0;
+}
+
+li.mdv-task {
+  list-style: none;
+}
+
+li.mdv-task > input {
+  margin: 0 0.45em 0 -1.35em;
+  accent-color: var(--mdv-accent);
+  vertical-align: -0.1em;
+}
+
+li.mdv-task > p:first-of-type {
+  display: inline;
+}
+
+li.mdv-task-done {
+  color: var(--mdv-text-3);
+}
+
+.mdv-table {
+  overflow-x: auto;
+  margin: 0.9em 0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+th, td {
+  border: 1px solid var(--mdv-line-strong);
+  padding: 6px 12px;
+  line-height: 1.5;
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+th {
+  background: var(--mdv-th-bg);
+  color: var(--mdv-accent-ink);
+  font-weight: 600;
+}
+
+th p, td p {
+  margin: 0;
+}
+
+/* Dates, numbers and other short tokens never break mid-token. */
+th.mdv-nowrap, td.mdv-nowrap {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* Column widths set in the app: proportional columns at the saved total width. */
+table.mdv-sized {
+  table-layout: fixed;
+  max-width: none;
+}
+
+@media screen {
+  table.mdv-sized th.mdv-nowrap, table.mdv-sized td.mdv-nowrap {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--mdv-radius-m);
+}
+
+.mdv-wikilink {
+  color: var(--mdv-wikilink);
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
+.mdv-raw-html {
+  font-family: var(--mdv-font-code);
+  font-size: 0.86em;
+  color: var(--mdv-text-2);
+  white-space: pre-wrap;
+}
+
+@page {
+  margin: 18mm 16mm;
+}
+
+@media print {
+  .mdv-export {
+    max-width: none;
+    padding: 0;
+  }
+
+  .mdv-table {
+    overflow: visible;
+  }
+
+  /* Paper cannot scroll: a sized table fills the page width, its widths kept
+     as proportional hints (auto layout never clips a date or number). */
+  table.mdv-sized {
+    table-layout: auto;
+    width: 100% !important;
+  }
+}

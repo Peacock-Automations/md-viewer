@@ -1,0 +1,1099 @@
+/* MD Viewer theme.
+   1. Tokens (light, then dark via prefers-color-scheme) - the only place colours live.
+   2. Crepe variable mapping.
+   3. App chrome: toolbar, bars, find, properties.
+   4. Document typography (overrides Crepe's reset.css).
+   5. Crepe widget overrides (no pills, quiet surfaces).
+   6. Responsive layout (no horizontal page scroll down to 480px).
+   7. Print (light palette, no chrome). */
+
+/* 1. Tokens ---------------------------------------------------------------- */
+:root {
+  color-scheme: light dark;
+
+  --mdv-font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  --mdv-font-text: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  --mdv-font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+  --mdv-font-code: ui-monospace, 'SF Mono', Menlo, Monaco, monospace;
+
+  /* Type scale (closed): 12 / 13 / 16 base / 1.15em / 1.3em / 1.6em / 2.05em */
+  --mdv-size-base: 16px;
+  --mdv-size-ui: 13px;
+  --mdv-size-small: 12px;
+  --mdv-line: 1.65;
+  --mdv-para: 0.55em;             /* paragraph margin above and below */
+  --mdv-h1: 2.05em;
+  --mdv-h2: 1.6em;
+  --mdv-h3: 1.3em;
+  --mdv-h4: 1.15em;
+  --mdv-measure: 760px;
+  /* Side padding of the page: scales down on narrow windows. */
+  --mdv-gutter: clamp(16px, 5vw, 32px);
+
+  --mdv-radius-s: 4px;
+  --mdv-radius-m: 6px;
+  --mdv-radius-l: 8px;
+
+  --mdv-space-1: 4px;
+  --mdv-space-2: 8px;
+  --mdv-space-3: 12px;
+  --mdv-space-4: 16px;
+  --mdv-space-6: 24px;
+  --mdv-space-8: 32px;
+
+  --mdv-ease: 120ms ease-out;
+
+  /* Light palette */
+  --mdv-bg: #ffffff;
+  --mdv-bg-raised: #ffffff;
+  --mdv-bg-sunken: #f5f5f7;
+  --mdv-text: #1d1d1f;
+  --mdv-text-2: #57575c;
+  --mdv-text-3: #6e6e73;          /* >= 4.5:1 on --mdv-bg and --mdv-bg-sunken */
+  --mdv-line-color: rgba(0, 0, 0, 0.1);
+  --mdv-line-strong: rgba(0, 0, 0, 0.18);
+  --mdv-hover: rgba(0, 0, 0, 0.05);
+  --mdv-selection: rgba(0, 102, 214, 0.18);
+
+  --mdv-accent: #0a5bd3;          /* links, checkboxes, focus */
+  --mdv-accent-ink: #18428f;      /* H1 / H2 */
+  --mdv-accent-ink-2: #2a5aa8;    /* H3 */
+  --mdv-accent-tint: rgba(10, 91, 211, 0.07);
+  --mdv-accent-rule: #6c95dd;     /* blockquote rule */
+  --mdv-code-text: #a1306b;
+  --mdv-code-bg: rgba(161, 48, 107, 0.07);
+  --mdv-pre-bg: #f6f7f9;
+  --mdv-quote-text: #4c4c52;
+  --mdv-th-bg: rgba(10, 91, 211, 0.06);
+  --mdv-wikilink: #6b3fb5;
+  --mdv-warn-bg: #fbf6e9;
+  --mdv-warn-line: #e8d9ab;
+  --mdv-danger: #c0392b;
+  --mdv-find: rgba(255, 214, 10, 0.45);
+  --mdv-find-current: rgba(255, 159, 10, 0.85);
+
+  --mdv-syn-keyword: #a626a4;
+  --mdv-syn-string: #3c7a1e;
+  --mdv-syn-number: #b65611;
+  --mdv-syn-comment: #6a6a70;      /* 5.0:1 on --mdv-pre-bg (was #8a8a8f, 3.2:1) */
+  --mdv-syn-function: #2457c5;
+  --mdv-syn-type: #9a5b00;
+  --mdv-syn-property: #b0306a;
+
+  --mdv-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.08);
+  --mdv-shadow-2: 0 4px 16px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Screen only: print and PDF always use the light palette above. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --mdv-bg: #1e1e1e;
+    --mdv-bg-raised: #2a2a2c;
+    --mdv-bg-sunken: #252527;
+    --mdv-text: #e8e8ea;
+    --mdv-text-2: #b4b4b9;
+    --mdv-text-3: #8c8c92;
+    --mdv-line-color: rgba(255, 255, 255, 0.1);
+    --mdv-line-strong: rgba(255, 255, 255, 0.18);
+    --mdv-hover: rgba(255, 255, 255, 0.07);
+    --mdv-selection: rgba(90, 160, 255, 0.3);
+
+    --mdv-accent: #5ea2ff;
+    --mdv-accent-ink: #9cc3ff;
+    --mdv-accent-ink-2: #86b4f7;
+    --mdv-accent-tint: rgba(94, 162, 255, 0.1);
+    --mdv-accent-rule: #4f7fc9;
+    --mdv-code-text: #f28cc0;
+    --mdv-code-bg: rgba(242, 140, 192, 0.1);
+    --mdv-pre-bg: #262629;
+    --mdv-quote-text: #bcbcc2;
+    --mdv-th-bg: rgba(94, 162, 255, 0.1);
+    --mdv-wikilink: #b99bff;
+    --mdv-warn-bg: #2f2a1c;
+    --mdv-warn-line: #5a4b22;
+    --mdv-danger: #ff6b5e;
+    --mdv-find: rgba(255, 214, 10, 0.3);
+    --mdv-find-current: rgba(255, 159, 10, 0.7);
+
+    --mdv-syn-keyword: #d49af5;
+    --mdv-syn-string: #a5d48a;
+    --mdv-syn-number: #f0ad6e;
+    --mdv-syn-comment: #8a8f98;
+    --mdv-syn-function: #82b4ff;
+    --mdv-syn-type: #e5c07b;
+    --mdv-syn-property: #f08cb6;
+
+    --mdv-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
+    --mdv-shadow-2: 0 4px 16px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* 2. Crepe variable mapping ------------------------------------------------- */
+.milkdown {
+  --crepe-color-background: var(--mdv-bg);
+  --crepe-color-on-background: var(--mdv-text);
+  --crepe-color-surface: var(--mdv-bg-raised);
+  --crepe-color-surface-low: var(--mdv-bg-sunken);
+  --crepe-color-on-surface: var(--mdv-text);
+  --crepe-color-on-surface-variant: var(--mdv-text-2);
+  --crepe-color-outline: var(--mdv-text-3);
+  --crepe-color-primary: var(--mdv-accent);
+  --crepe-color-secondary: var(--mdv-accent-tint);
+  --crepe-color-on-secondary: var(--mdv-text);
+  --crepe-color-inverse: var(--mdv-text);
+  --crepe-color-on-inverse: var(--mdv-bg);
+  --crepe-color-inline-code: var(--mdv-code-text);
+  --crepe-color-error: var(--mdv-danger);
+  --crepe-color-hover: var(--mdv-hover);
+  --crepe-color-selected: var(--mdv-selection);
+  --crepe-color-inline-area: var(--mdv-bg-sunken);
+
+  --crepe-base-font-size: var(--mdv-size-base);
+  --crepe-font-title: var(--mdv-font-display);
+  --crepe-font-default: var(--mdv-font-text);
+  --crepe-font-code: var(--mdv-font-code);
+  --crepe-shadow-1: var(--mdv-shadow-1);
+  --crepe-shadow-2: var(--mdv-shadow-2);
+}
+
+/* 3. App chrome -------------------------------------------------------------- */
+html {
+  background: var(--mdv-bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--mdv-bg);
+  color: var(--mdv-text);
+  font-family: var(--mdv-font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--mdv-selection);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.mdv-top {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: color-mix(in srgb, var(--mdv-bg) 88%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  backdrop-filter: saturate(180%) blur(12px);
+  font-size: var(--mdv-size-ui);
+}
+
+.mdv-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--mdv-space-2);
+  height: 34px;
+  padding: 0 var(--mdv-space-3);
+}
+
+.mdv-spacer {
+  flex: 1;
+}
+
+.mdv-mode {
+  color: var(--mdv-text-3);
+  font-size: var(--mdv-size-small);
+  letter-spacing: 0.01em;
+}
+
+.mdv-button {
+  appearance: none;
+  font: inherit;
+  font-size: var(--mdv-size-ui);
+  line-height: 20px;
+  padding: 2px 10px;
+  border-radius: var(--mdv-radius-m);
+  border: 1px solid var(--mdv-line-strong);
+  background: var(--mdv-bg-raised);
+  color: var(--mdv-text);
+  cursor: default;
+  white-space: nowrap;
+  transition: background var(--mdv-ease);
+}
+
+.mdv-button:hover {
+  background: var(--mdv-hover);
+}
+
+.mdv-button:focus-visible,
+.mdv-find-input:focus-visible {
+  outline: 2px solid var(--mdv-accent);
+  outline-offset: 1px;
+}
+
+.mdv-button:disabled {
+  opacity: 0.4;
+}
+
+.mdv-button-quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--mdv-text-2);
+}
+
+.mdv-button-quiet:hover {
+  color: var(--mdv-text);
+}
+
+.mdv-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--mdv-space-2);
+  padding: 6px var(--mdv-space-3);
+  border-top: 1px solid var(--mdv-line-color);
+  color: var(--mdv-text-2);
+}
+
+.mdv-bar-text {
+  flex: 1;
+}
+
+.mdv-bar-external {
+  background: var(--mdv-warn-bg);
+  border-color: var(--mdv-warn-line);
+  color: var(--mdv-text);
+}
+
+.mdv-bar-readonly {
+  background: var(--mdv-bg-sunken);
+}
+
+/* Find bar */
+.mdv-find {
+  display: flex;
+  align-items: center;
+  gap: var(--mdv-space-1);
+  padding: 6px var(--mdv-space-3);
+  border-top: 1px solid var(--mdv-line-color);
+}
+
+.mdv-find-input {
+  appearance: none;
+  flex: 0 1 280px;
+  min-width: 120px;
+  font: inherit;
+  font-size: var(--mdv-size-ui);
+  line-height: 20px;
+  padding: 2px 8px;
+  border-radius: var(--mdv-radius-m);
+  border: 1px solid var(--mdv-line-strong);
+  background: var(--mdv-bg-raised);
+  color: var(--mdv-text);
+}
+
+.mdv-find-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.mdv-find-none .mdv-find-input {
+  border-color: var(--mdv-danger);
+}
+
+.mdv-find-count {
+  min-width: 72px;
+  padding: 0 var(--mdv-space-2);
+  color: var(--mdv-text-3);
+  font-size: var(--mdv-size-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.mdv-find-button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  min-width: 26px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: var(--mdv-radius-m);
+  background: transparent;
+  color: var(--mdv-text-2);
+  font: inherit;
+  font-size: var(--mdv-size-ui);
+}
+
+.mdv-find-button:hover {
+  background: var(--mdv-hover);
+  color: var(--mdv-text);
+}
+
+.mdv-find-done {
+  margin-left: auto;
+}
+
+::highlight(mdv-find) {
+  background-color: var(--mdv-find);
+}
+
+::highlight(mdv-find-current) {
+  background-color: var(--mdv-find-current);
+  color: #000;
+}
+
+/* Page + properties */
+.mdv-page {
+  max-width: calc(var(--mdv-measure) + 2 * var(--mdv-gutter));
+  margin: 0 auto;
+  padding: var(--mdv-space-4) var(--mdv-gutter) 25vh;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.mdv-props {
+  margin: var(--mdv-space-4) 0 var(--mdv-space-2);
+  border: 1px solid var(--mdv-line-color);
+  border-radius: var(--mdv-radius-l);
+  background: var(--mdv-bg-sunken);
+  font-size: var(--mdv-size-ui);
+  color: var(--mdv-text-2);
+}
+
+.mdv-props-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--mdv-space-2);
+  padding: 6px var(--mdv-space-3);
+  cursor: default;
+  list-style: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mdv-props-summary::-webkit-details-marker {
+  display: none;
+}
+
+.mdv-props-summary::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 5px solid var(--mdv-text-3);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform var(--mdv-ease);
+}
+
+.mdv-props[open] .mdv-props-summary::before {
+  transform: rotate(90deg);
+}
+
+.mdv-props-title {
+  font-weight: 600;
+  color: var(--mdv-text-2);
+}
+
+.mdv-props-count {
+  color: var(--mdv-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.mdv-props-list {
+  display: grid;
+  grid-template-columns: minmax(80px, max-content) 1fr;
+  gap: 2px var(--mdv-space-4);
+  margin: 0;
+  padding: var(--mdv-space-1) var(--mdv-space-3) var(--mdv-space-3) 25px;
+}
+
+.mdv-props-list dt {
+  color: var(--mdv-text-3);
+}
+
+.mdv-props-list dd {
+  margin: 0;
+  color: var(--mdv-text);
+  overflow-wrap: anywhere;
+}
+
+.mdv-props-raw {
+  margin: 0;
+  padding: var(--mdv-space-1) var(--mdv-space-3) var(--mdv-space-3) 25px;
+  font-family: var(--mdv-font-code);
+  font-size: var(--mdv-size-small);
+  white-space: pre-wrap;
+  color: var(--mdv-text);
+}
+
+/* 4. Document typography ---------------------------------------------------- */
+.mdv-editor .milkdown {
+  background: transparent;
+}
+
+.milkdown .ProseMirror {
+  padding: var(--mdv-space-4) 0 var(--mdv-space-8);
+  line-height: var(--mdv-line);
+  color: var(--mdv-text);
+  caret-color: var(--mdv-accent);
+}
+
+.milkdown .ProseMirror p {
+  line-height: var(--mdv-line);
+  padding: 0;
+  margin: var(--mdv-para) 0;
+}
+
+.milkdown .ProseMirror h1,
+.milkdown .ProseMirror h2,
+.milkdown .ProseMirror h3,
+.milkdown .ProseMirror h4,
+.milkdown .ProseMirror h5,
+.milkdown .ProseMirror h6 {
+  font-family: var(--mdv-font-display);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  padding: 0;
+  margin: 1.4em 0 0.4em;
+}
+
+/* The first block may sit behind up to two zero-size widgets: the block-handle
+   anchor (.ProseMirror-widget) and Crepe's virtual cursor, which is inserted
+   on first focus. Without the cursor case the document jumps down on click. */
+.milkdown .ProseMirror > :is(h1, h2, h3, p):first-child,
+.milkdown .ProseMirror > :is(.ProseMirror-widget, .prosemirror-virtual-cursor):first-child + :is(h1, h2, h3, p),
+.milkdown .ProseMirror > :is(.ProseMirror-widget, .prosemirror-virtual-cursor):first-child
+  + :is(.ProseMirror-widget, .prosemirror-virtual-cursor) + :is(h1, h2, h3, p) {
+  margin-top: 0.2em;
+}
+
+/* Anchor jumps and find land below the sticky bars (height set from main.ts). */
+.milkdown .ProseMirror :is(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: calc(var(--mdv-top-height, 34px) + var(--mdv-space-2));
+}
+
+.milkdown .ProseMirror h1 {
+  font-size: var(--mdv-h1);
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--mdv-accent-ink);
+  letter-spacing: -0.02em;
+}
+
+.milkdown .ProseMirror h2 {
+  font-size: var(--mdv-h2);
+  line-height: 1.25;
+  color: var(--mdv-accent-ink);
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid var(--mdv-line-color);
+}
+
+.milkdown .ProseMirror h3 {
+  font-size: var(--mdv-h3);
+  line-height: 1.3;
+  color: var(--mdv-accent-ink-2);
+}
+
+.milkdown .ProseMirror h4 {
+  font-size: var(--mdv-h4);
+  line-height: 1.35;
+  color: var(--mdv-text);
+}
+
+.milkdown .ProseMirror h5,
+.milkdown .ProseMirror h6 {
+  font-size: 1em;
+  line-height: 1.4;
+  color: var(--mdv-text-2);
+}
+
+.milkdown .ProseMirror a {
+  color: var(--mdv-accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--mdv-accent) 40%, transparent);
+  text-underline-offset: 2px;
+}
+
+body.mdv-readonly .milkdown .ProseMirror a {
+  cursor: pointer;
+}
+
+.milkdown .ProseMirror a:hover {
+  text-decoration-color: var(--mdv-accent);
+}
+
+/* The wikilink plugin renders a span; target the common class names it may use. */
+.milkdown .ProseMirror .wikilink,
+.milkdown .ProseMirror [data-type='wikilink'],
+.milkdown .ProseMirror .mdv-wikilink {
+  color: var(--mdv-wikilink);
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
+.milkdown .ProseMirror strong {
+  font-weight: 650;
+}
+
+.milkdown .ProseMirror code {
+  display: inline;
+  color: var(--mdv-code-text);
+  background: var(--mdv-code-bg);
+  font-family: var(--mdv-font-code);
+  font-size: 0.86em;
+  line-height: inherit;
+  padding: 0.12em 0.35em;
+  border-radius: var(--mdv-radius-s);
+}
+
+.milkdown .ProseMirror pre {
+  background: var(--mdv-pre-bg);
+  border-radius: var(--mdv-radius-l);
+}
+
+.milkdown .ProseMirror blockquote {
+  margin: 0.8em 0;
+  padding-left: 18px;
+  color: var(--mdv-quote-text);
+}
+
+.milkdown .ProseMirror blockquote::before {
+  width: 3px;
+  top: 2px;
+  bottom: 2px;
+  background: var(--mdv-accent-rule);
+  border-radius: 2px;
+}
+
+.milkdown .ProseMirror hr {
+  height: 1px;
+  padding: 0;
+  margin: 1.6em 0;
+  background-color: var(--mdv-line-strong);
+}
+
+.milkdown .ProseMirror ul,
+.milkdown .ProseMirror ol {
+  margin: 0.4em 0;
+}
+
+.milkdown .milkdown-list-item-block li .label-wrapper {
+  height: calc(var(--mdv-line) * 1em);
+  color: var(--mdv-text-3);
+}
+
+.milkdown .milkdown-list-item-block li .label-wrapper .label {
+  height: auto;
+  padding: 0;
+}
+
+.milkdown .milkdown-list-item-block li {
+  gap: 6px;
+}
+
+.milkdown .milkdown-list-item-block li .children p {
+  margin: 0.1em 0;
+}
+
+.milkdown .milkdown-list-item-block li .children p + p {
+  margin-top: 0.5em;
+}
+
+/* Crepe's list markers keep a stale "readonly" class after a mode switch (cursor only;
+   the click handler checks view.editable itself), so the cursor follows our mode class. */
+.milkdown .milkdown-list-item-block li .label-wrapper :is(.checked, .unchecked) {
+  cursor: pointer;
+}
+
+body.mdv-readonly .milkdown .milkdown-list-item-block li .label-wrapper .label {
+  cursor: default;
+}
+
+.milkdown .milkdown-list-item-block li .label-wrapper .checked svg,
+.milkdown .milkdown-list-item-block li .label-wrapper .checked {
+  fill: var(--mdv-accent);
+  color: var(--mdv-accent);
+}
+
+.milkdown .milkdown-list-item-block li .label-wrapper .unchecked svg {
+  fill: var(--mdv-text-3);
+}
+
+.milkdown .milkdown-list-item-block li[data-checked='true'] > .children {
+  color: var(--mdv-text-3);
+}
+
+/* Tables */
+.milkdown .milkdown-table-block {
+  margin: 0.9em 0;
+}
+
+.milkdown .milkdown-table-block table {
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.milkdown .milkdown-table-block th,
+.milkdown .milkdown-table-block td {
+  border: 1px solid var(--mdv-line-color);
+  padding: 6px 12px;
+  line-height: 1.5;
+}
+
+.milkdown .milkdown-table-block th {
+  background: var(--mdv-th-bg);
+  color: var(--mdv-accent-ink);
+  font-weight: 600;
+}
+
+.milkdown .milkdown-table-block th p,
+.milkdown .milkdown-table-block td p {
+  margin: 0;
+}
+
+/* Code blocks (CodeMirror). The wrapper is the visible box; the tools row
+   (language picker, copy) only shows on hover. */
+.milkdown .milkdown-code-block {
+  margin: 0.9em 0;
+  padding: 2px 12px 10px;
+  background: var(--mdv-pre-bg);
+  border-radius: var(--mdv-radius-l);
+  border: 1px solid var(--mdv-line-color);
+}
+
+.milkdown .milkdown-code-block .tools {
+  height: 24px;
+}
+
+/* Crepe rounds the first/last button of the group to 100px; a one-button group
+   (Copy) is both, which draws a pill. Match its specificity to override. */
+.milkdown .milkdown-code-block .tools .tools-button-group button,
+.milkdown .milkdown-code-block .tools .tools-button-group button:is(:first-child, :last-child),
+.milkdown .milkdown-code-block .language-button {
+  border-radius: var(--mdv-radius-s);
+}
+
+.milkdown .milkdown-code-block .cm-editor,
+.milkdown .milkdown-code-block .cm-gutters {
+  background: transparent;
+}
+
+.milkdown .milkdown-code-block .cm-gutters {
+  border: none;
+  color: var(--mdv-text-3);
+}
+
+.milkdown .milkdown-code-block .cm-content,
+.milkdown .milkdown-code-block .cm-scroller {
+  font-family: var(--mdv-font-code);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.milkdown .milkdown-code-block .cm-activeLine,
+.milkdown .milkdown-code-block .cm-activeLineGutter {
+  background: transparent;
+}
+
+.milkdown .milkdown-code-block .cm-focused .cm-activeLine {
+  background: var(--mdv-hover);
+}
+
+.milkdown .milkdown-code-block .cm-cursor {
+  border-left-color: var(--mdv-accent);
+}
+
+/* Images */
+.milkdown .ProseMirror img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--mdv-radius-m);
+}
+
+/* An image that cannot be shown: its alt text in muted ink instead of a
+   broken-image glyph (the HTML export does the same). */
+.milkdown .ProseMirror img.mdv-img-missing {
+  display: none;
+}
+
+.milkdown .ProseMirror .mdv-img-alt {
+  display: inline-block;
+  padding: 0 var(--mdv-space-1);
+  border: 1px dashed var(--mdv-line-color);
+  border-radius: var(--mdv-radius-s);
+  color: var(--mdv-text-3);
+  font-size: 0.9em;
+  font-style: italic;
+  user-select: none;
+}
+
+/* 5. Crepe widget overrides ------------------------------------------------- */
+/* No pill shapes anywhere: Crepe uses 100px radii on these. */
+.milkdown .milkdown-table-block .cell-handle,
+.milkdown .milkdown-table-block .line-handle .add-button {
+  border-radius: var(--mdv-radius-s);
+}
+
+.milkdown .milkdown-toolbar,
+.milkdown .milkdown-slash-menu,
+.milkdown .milkdown-link-preview,
+.milkdown .milkdown-link-edit {
+  border-radius: var(--mdv-radius-l);
+  box-shadow: var(--mdv-shadow-2);
+  border: 1px solid var(--mdv-line-color);
+  background: var(--mdv-bg-raised);
+}
+
+/* Floating menus must sit above the sticky .mdv-top (z-index 60). */
+.milkdown .milkdown-toolbar,
+.milkdown .milkdown-slash-menu,
+.milkdown .milkdown-link-preview,
+.milkdown .milkdown-link-edit,
+.milkdown .milkdown-code-block .language-picker {
+  z-index: 70;
+}
+
+.milkdown .milkdown-toolbar .toolbar-item {
+  border-radius: var(--mdv-radius-s);
+}
+
+.milkdown .milkdown-block-handle .operation-item {
+  border-radius: var(--mdv-radius-s);
+}
+
+.milkdown .milkdown-block-handle {
+  opacity: 0.7;
+}
+
+body.mdv-readonly .milkdown .milkdown-block-handle,
+body.mdv-readonly .milkdown .milkdown-toolbar,
+body.mdv-readonly .milkdown .milkdown-slash-menu,
+body.mdv-readonly .milkdown-table-block .handle {
+  display: none !important;
+}
+
+/* A hidden row/column handle is only transparent in Crepe, so a stale one
+   (left where a wide, scrolled table had it) could still widen the page. */
+.milkdown .milkdown-table-block .cell-handle[data-show='false'] {
+  display: none;
+}
+
+/* 6. Responsive layout ---------------------------------------------------- */
+/* Wide content scrolls inside itself, never the page. */
+.milkdown .ProseMirror {
+  overflow-wrap: anywhere;
+}
+
+/* Crepe centres the row/column add buttons on the table's left and top edges,
+   so half of each sat inside the first cell: a click there added a row. Put
+   them fully outside the table; the wrapper padding (cancelled by the negative
+   margin, at most the 16px minimum page gutter) keeps them inside the scroll box. */
+.milkdown .milkdown-table-block .table-wrapper {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 16px 0 2px 16px;
+  margin: -16px 0 -2px -16px;
+}
+
+.milkdown .milkdown-table-block .line-handle[data-role='x-line-drag-handle'] .add-button {
+  transform: translateX(-100%) translateY(-50%);
+}
+
+.milkdown .milkdown-table-block .line-handle[data-role='y-line-drag-handle'] .add-button {
+  transform: translateY(-100%) translateX(-50%);
+}
+
+/* prosemirror-tables fixes the layout at 100% width, which crushes wide tables
+   letter by letter; size columns by their words and let the wrapper scroll. */
+.milkdown .milkdown-table-block table {
+  table-layout: auto;
+  width: auto;
+  min-width: 100%;
+  overflow: visible;
+}
+
+.milkdown .milkdown-table-block th,
+.milkdown .milkdown-table-block td {
+  min-width: 5em;
+  overflow-wrap: break-word;
+}
+
+.milkdown .milkdown-code-block {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Dates, numbers and other short tokens (no spaces, at most 16 characters;
+   class set by a decoration) never break mid-token. The cell's column grows
+   and the table's own wrapper scrolls, never the page. */
+.milkdown .milkdown-table-block :is(th, td).mdv-nowrap {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* Resizable columns (display only, see colwidths.ts): a sized table has a
+   colgroup of proportional columns and an explicit pixel width. */
+.milkdown .milkdown-table-block .table-wrapper {
+  position: relative;
+}
+
+.milkdown .milkdown-table-block table.mdv-sized {
+  table-layout: fixed;
+  min-width: 0;
+  max-width: none;
+}
+
+.milkdown .milkdown-table-block table.mdv-sized :is(th, td) {
+  min-width: 0;
+}
+
+@media screen {
+  .milkdown .milkdown-table-block table.mdv-sized :is(th, td).mdv-nowrap {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.mdv-col-grips {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+/* A grip straddles a header cell's right border: 9px to aim at, a 2px line
+   when hovered. Above Crepe's add-column line (z-index 20). */
+.mdv-col-grip {
+  position: absolute;
+  z-index: 30;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.mdv-col-grip::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: 3px;
+  border-radius: 1px;
+  background: var(--mdv-accent);
+  opacity: 0;
+}
+
+.milkdown-table-block:hover .mdv-col-grip::after {
+  opacity: 0.25;
+}
+
+.milkdown-table-block .mdv-col-grip:hover::after,
+.milkdown-table-block .mdv-col-grip.mdv-active::after {
+  opacity: 1;
+}
+
+body.mdv-col-resizing,
+body.mdv-col-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+/* Off-screen copy of a cell's content for "double-click to fit". Fixed, so it
+   never adds to the wrapper's scroll width. */
+.mdv-col-measure {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: max-content;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.mdv-col-measure > * {
+  display: inline;
+  margin: 0;
+}
+
+/* Focus mode: every top-level block but the one holding the caret is dimmed
+   (the current block carries a decoration class). Edit mode only. */
+body.mdv-focus-mode .milkdown .ProseMirror > :not(.mdv-focus-current) {
+  opacity: 0.4;
+  transition: opacity 160ms ease-out;
+}
+
+body.mdv-focus-mode .milkdown .ProseMirror > .mdv-focus-current {
+  opacity: 1;
+  transition: opacity 160ms ease-out;
+}
+
+/* Typewriter scrolling keeps the caret line centred, which needs room below the last line. */
+body.mdv-typewriter .mdv-page {
+  padding-bottom: 50vh;
+}
+
+.milkdown .milkdown-code-block .cm-editor {
+  max-width: 100%;
+}
+
+/* The block handle (66px wide, 16px off the text) needs an 82px gutter. The
+   page only has that from 924px up; below it the handle would sit off-screen
+   or over the text, so it is hidden (the slash menu and toolbar remain). */
+@media (max-width: 923px) {
+  .milkdown .milkdown-block-handle {
+    display: none !important;
+  }
+}
+
+/* 7. Print ---------------------------------------------------------------- */
+@page {
+  margin: 18mm 16mm;
+}
+
+@media print {
+  html,
+  body {
+    background: var(--mdv-bg);
+  }
+
+  /* Tinted table headers, code backgrounds and the quote rule are part of the look. */
+  html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .milkdown .ProseMirror {
+    caret-color: transparent;
+  }
+
+  .mdv-top,
+  .milkdown .milkdown-block-handle,
+  .milkdown .milkdown-toolbar,
+  .milkdown .milkdown-slash-menu,
+  .milkdown .milkdown-link-preview,
+  .milkdown .milkdown-link-edit,
+  .milkdown .milkdown-table-block .handle,
+  .milkdown .milkdown-table-block .drag-preview,
+  .milkdown .milkdown-code-block .tools,
+  .milkdown .milkdown-code-block .cm-foldGutter,
+  .milkdown .ProseMirror .ProseMirror-gapcursor,
+  .milkdown .ProseMirror .prosemirror-virtual-cursor {
+    display: none !important;
+  }
+
+  .mdv-page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .mdv-props:not([open]) {
+    display: none;
+  }
+
+  .milkdown .ProseMirror {
+    padding: 0;
+  }
+
+  .milkdown .ProseMirror :is(h1, h2, h3, h4, h5, h6) {
+    break-after: avoid;
+    page-break-after: avoid;
+    break-inside: avoid;
+  }
+
+  /* WebKit ignores break-after: avoid, so a heading could end a page with its
+     block on the next one. An invisible 7rem tail inside the (unbreakable)
+     heading moves it to the next page unless that much room follows it. The
+     tail's negative margin collapses through the heading's bottom edge and
+     gives the space back, so the layout does not change; that needs no
+     bottom padding or border on the heading, so the H2 rule is drawn by the
+     tail's top border instead (same 0.2em gap, same 1px line). */
+  .milkdown .ProseMirror :is(h1, h2, h3, h4, h5, h6)::after {
+    content: '';
+    display: block;
+    height: 7rem;
+    margin-bottom: -7rem;
+  }
+
+  .milkdown .ProseMirror h2 {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .milkdown .ProseMirror h2::after {
+    margin-top: 0.2em;
+    border-top: 1px solid var(--mdv-line-color);
+  }
+
+  .milkdown .milkdown-table-block,
+  .milkdown .milkdown-code-block,
+  .milkdown .ProseMirror blockquote,
+  .milkdown .ProseMirror img {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Paper cannot scroll: wide tables and code wrap instead of being clipped. */
+  .milkdown .milkdown-table-block .table-wrapper,
+  .milkdown .milkdown-code-block .cm-scroller {
+    overflow: visible !important;
+  }
+
+  /* No handles on paper, so no room for them: the wrapper's negative top
+     margin would otherwise be swallowed by a heading's keep-with-next tail. */
+  .milkdown .milkdown-table-block .table-wrapper {
+    padding: 0;
+    margin: 0;
+  }
+
+  /* Tighter cells so typical wide tables fit the page by their words; only a
+     column too narrow for its longest word breaks inside it. */
+  .milkdown .milkdown-table-block table {
+    width: 100%;
+    min-width: 0;
+    font-size: 0.85em;
+  }
+
+  /* A sized table fills the page width with its widths as proportional
+     hints; auto layout keeps dates and numbers whole instead of clipping. */
+  .milkdown .milkdown-table-block table.mdv-sized {
+    table-layout: auto;
+    width: 100% !important;
+  }
+
+  .mdv-col-grips {
+    display: none;
+  }
+
+  body.mdv-focus-mode .milkdown .ProseMirror > * {
+    opacity: 1 !important;
+  }
+
+  /* break-word (not anywhere) keeps a cell's minimum width at its longest
+     word, so the layout gives words room first and only a word wider than the
+     whole page column is broken. */
+  .milkdown .milkdown-table-block th,
+  .milkdown .milkdown-table-block td {
+    min-width: 0;
+    padding: 4px 6px;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  /* CodeMirror's content column does not shrink unless line wrapping is on. */
+  .milkdown .milkdown-code-block .cm-content {
+    flex-shrink: 1 !important;
+    min-width: 0 !important;
+  }
+
+  .milkdown .milkdown-code-block .cm-content,
+  .milkdown .milkdown-code-block .cm-line {
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere;
+  }
+
+  .milkdown .ProseMirror a {
+    text-decoration-color: currentColor;
+  }
+}

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+ <defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc9a8"/><stop offset=".5" stop-color="#f7a3bd"/><stop offset="1" stop-color="#9a86f2"/></linearGradient>
+  <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff4dc" stop-opacity="1"/><stop offset=".5" stop-color="#fff4dc" stop-opacity=".45"/><stop offset="1" stop-color="#fff4dc" stop-opacity="0"/></radialGradient>
+  <clipPath id="sq"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+  <clipPath id="wing"><path d="M200 560 L846 244 L520 590 Z"/></clipPath>
+ </defs>
+ <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+ <g clip-path="url(#sq)">
+  <circle cx="290" cy="290" r="230" fill="url(#sun)"/>
+  <g fill="#fff" opacity=".9"><path d="M770 170 l8 22 l22 8 l-22 8 l-8 22 l-8 -22 l-22 -8 l22 -8z"/><path d="M180 420 l5 14 l14 5 l-14 5 l-5 14 l-5 -14 l-14 -5 l14 -5z"/><path d="M860 520 l5 14 l14 5 l-14 5 l-5 14 l-5 -14 l-14 -5 l14 -5z"/></g>
+  <g transform="translate(690 560) scale(0.62)">
+  <path d="M0 80 a40 40 0 0 1 34 -60 a58 58 0 0 1 108 -14 a46 46 0 0 1 80 38 a34 34 0 0 1 16 36 Z" fill="#ffffff"/>
+  <clipPath id="cc690560"><path d="M0 80 a40 40 0 0 1 34 -60 a58 58 0 0 1 108 -14 a46 46 0 0 1 80 38 a34 34 0 0 1 16 36 Z"/></clipPath>
+  <ellipse cx="120" cy="96" rx="140" ry="34" fill="#e7dcfb" clip-path="url(#cc690560)"/>
+  <path d="M0 80 a40 40 0 0 1 34 -60 a58 58 0 0 1 108 -14 a46 46 0 0 1 80 38 a34 34 0 0 1 16 36 Z" fill="none" stroke="#4a2f8f" stroke-width="7" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  <path d="M58 40 a28 28 0 0 1 30 -18" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".0"/>
+ </g>
+  <g transform="translate(70 742) scale(1.4)">
+  <path d="M0 80 a40 40 0 0 1 34 -60 a58 58 0 0 1 108 -14 a46 46 0 0 1 80 38 a34 34 0 0 1 16 36 Z" fill="#ffffff"/>
+  <clipPath id="cc70742"><path d="M0 80 a40 40 0 0 1 34 -60 a58 58 0 0 1 108 -14 a46 46 0 0 1 80 38 a34 34 0 0 1 16 36 Z"/></clipPath>
+  <ellipse cx="120" cy="96" rx="140" ry="34" fill="#e7dcfb" clip-path="url(#cc70742)"/>
+  <path d="M0 80 a40 40 0 0 1 34 -60 a58 58 0 0 1 108 -14 a46 46 0 0 1 80 38 a34 34 0 0 1 16 36 Z" fill="none" stroke="#4a2f8f" stroke-width="7" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  <path d="M58 40 a28 28 0 0 1 30 -18" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".0"/>
+ </g>
+  <g transform="translate(560 760) scale(1.5)">
+  <path d="M0 80 a40 40 0 0 1 34 -60 a58 58 0 0 1 108 -14 a46 46 0 0 1 80 38 a34 34 0 0 1 16 36 Z" fill="#ffffff"/>
+  <clipPath id="cc560760"><path d="M0 80 a40 40 0 0 1 34 -60 a58 58 0 0 1 108 -14 a46 46 0 0 1 80 38 a34 34 0 0 1 16 36 Z"/></clipPath>
+  <ellipse cx="120" cy="96" rx="140" ry="34" fill="#e7dcfb" clip-path="url(#cc560760)"/>
+  <path d="M0 80 a40 40 0 0 1 34 -60 a58 58 0 0 1 108 -14 a46 46 0 0 1 80 38 a34 34 0 0 1 16 36 Z" fill="none" stroke="#4a2f8f" stroke-width="7" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  <path d="M58 40 a28 28 0 0 1 30 -18" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".0"/>
+ </g>
+  <!-- loop trail -->
+  <path d="M150 640 C230 700 330 690 390 620" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 30"/>
+ </g>
+<g transform="translate(512 470) scale(.86) translate(-520 -500)"><g transform="rotate(0 520 500)" stroke="#4a2f8f" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+  <!-- motion swooshes -->
+  <path d="M150 470 Q190 455 230 470" fill="none" stroke="#ffffff" stroke-width="12"/>
+  <path d="M170 520 Q205 508 240 520" fill="none" stroke="#ffffff" stroke-width="12"/>
+  <!-- far wing -->
+  <path d="M520 590 L846 244 L604 770 Z" fill="#cfc6f4"/>
+  <!-- keel -->
+  <path d="M520 590 L604 770 L470 650 Z" fill="#a99ae6"/>
+  <!-- near wing (the page) -->
+  <path d="M200 560 L846 244 L520 590 Z" fill="#ffffff"/>
+ </g>
+ <g transform="rotate(0 520 500)">
+  <g clip-path="url(#wing)">
+   <g transform="rotate(-26 520 440)">
+    <rect x="360" y="420" width="190" height="34" rx="10" fill="#7a63e8"/>
+    <rect x="360" y="476" width="300" height="16" rx="8" fill="#cbc3ee"/>
+    <rect x="360" y="508" width="250" height="16" rx="8" fill="#cbc3ee"/>
+   </g>
+  </g>
+  <path d="M520 590 L846 244" stroke="#4a2f8f" stroke-width="9" stroke-linecap="round"/>
+  <path d="M300 520 L760 300" stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity=".0"/>
+ </g>
+</g></svg>
