@@ -17,6 +17,7 @@ MD Viewer **never rewrites what you did not touch**. Most WYSIWYG editors re-ser
 
 - WYSIWYG editing: headings, lists, task lists, tables, quotes, code blocks with highlighting, links, dividers.
 - Native toolbar, keyboard shortcuts and a Format menu.
+- Diagrams: `mermaid` code blocks render as diagrams (flowcharts, sequence, state, class, Gantt, pie and more), in light and dark, offline.
 - Outline sidebar of the document's headings, with the current section highlighted.
 - Status bar with words, characters and reading time.
 - Resizable table columns: drag a header border, double-click to fit. Widths are remembered per file by the app and never written into the Markdown.
@@ -58,7 +59,7 @@ cd web && npm test              # fidelity, export, settings and editor tests
 
 ## How it is built
 
-A native AppKit shell (`mac/`, Swift, `NSDocument`) hosts a web editor (`web/`, [Milkdown](https://milkdown.dev) in a `WKWebView`). The bridge between them is documented in [docs/CONTRACT.md](docs/CONTRACT.md); the product spec and later phases are in [docs/](docs/).
+A native AppKit shell (`mac/`, Swift, `NSDocument`) hosts a web editor (`web/`, [Milkdown](https://milkdown.dev) in a `WKWebView`). The bridge between them is documented in [docs/CONTRACT.md](docs/CONTRACT.md); the product spec and later phases are in [docs/](docs/). Known deviations from the design rules, with measurements, are in [docs/DESIGN-NOTES.md](docs/DESIGN-NOTES.md).
 
 ## Versioning
 

@@ -36,6 +36,15 @@ await esbuild.build({
   outdir: dist,
 })
 
+// Mermaid diagrams: its own bundle, loaded on the first ```mermaid block (src/mermaid.ts).
+await esbuild.build({
+  ...common,
+  entryPoints: { mermaid: path.join(src, 'mermaid-entry.ts') },
+  outdir: dist,
+  // No KaTeX in the app (math is off): mermaid's $$...$$ label support gets an escaping stub.
+  alias: { katex: path.join(src, 'katex-stub.ts') },
+})
+
 
 const page = (extraHead) => `<!doctype html>
 <html lang="en">

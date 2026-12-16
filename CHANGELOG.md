@@ -2,6 +2,15 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.1.0] - 2026-12-16
+
+### Added
+- Mermaid diagrams: `mermaid` code blocks render as diagrams (flowcharts, sequence diagrams and every other type mermaid supports). Light and dark versions follow the editor's appearance; print and PDF use the light one. Edit shows the source; a block that fails to parse shows the error and its source. HTML export includes the diagrams as images; Word and Rich Text keep the source.
+- Diagrams render offline from a bundled copy of mermaid 12.4.1, loaded only when a document has a diagram, with mermaid's strict security level and no HTML labels. The SVG is shown only as an image, never inserted into the page.
+
+### Notes
+- Outline sidebar contrast in an inactive window follows macOS (same as Finder); see docs/DESIGN-NOTES.md.
+
 ## [1.0.0] - 2026-12-15
 
 First public release.

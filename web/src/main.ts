@@ -46,6 +46,7 @@ import { outline as buildOutline, plainText as buildPlainText, stats as buildSta
 import { exportHTML as buildExportHTML, isShortToken } from './export'
 import { createSnapshot, hasRaggedTable, serializeWithSnapshot, splitFrontmatter } from './fidelity'
 import { FindBar } from './find'
+import { isMermaid, lightDiagrams, renderPreview as renderDiagram, syncDiagramAppearance } from './mermaid'
 import { runFormat } from './format'
 import { DEFAULT_EDITOR, editorFlags, settingsCss, type Settings } from './settings'
 import { wikilink } from './wikilink'
@@ -70,7 +71,8 @@ export interface MdvApi {
   externalChange(): void
   format(cmd: string): boolean
   scrollToHeading(index: number): void
-  exportHTML(): string
+  exportHTML(): Promise<string>
+  exportHTMLPlain(): string
   plainText(): string
   setSidebar(visible: boolean): void
   applySettings(settings: Settings): void
@@ -439,6 +441,7 @@ function applySettings(settings: Settings): void {
   editorSettings = editorFlags(settings)
   settingsApplied = true
   applyEditorFlags()
+  syncDiagramAppearance()
   refreshDisplay()
   // Now, not on the next frame: a new size or font can clip short tokens in
   // sized columns, and an occluded WKWebView may not run animation frames.
@@ -455,7 +458,14 @@ function buildEditor(body: string): CrepeBuilder {
     .addFeature(toolbar)
     .addFeature(placeholder, { text: 'Start writing', mode: 'doc' })
     .addFeature(table)
-    .addFeature(codeMirror, { languages: [...languages], theme: syntaxHighlighting(highlight) })
+    .addFeature(codeMirror, {
+      languages: [...languages],
+      theme: syntaxHighlighting(highlight),
+      // ```mermaid blocks show their diagram; "Edit" reveals the source (src/mermaid.ts).
+      renderPreview: renderDiagram,
+      previewOnlyByDefault: true,
+      previewLabel: 'Diagram',
+    })
   builder.editor
     .config((ctx) => {
       // No phantom trailing paragraph: it would make an untouched doc dirty and
@@ -980,7 +990,19 @@ window.mdv = {
   },
   format,
   scrollToHeading,
-  exportHTML: () => buildExportHTML(currentDoc(), { fileName: fileName(doc.path), columnWidths: columns.snapshot() }),
+  // HTML export: mermaid blocks become their light-theme diagram (code kept when one fails).
+  async exportHTML(): Promise<string> {
+    const current = currentDoc()
+    const codes: string[] = []
+    current?.descendants((node) => {
+      if (node.type.name === 'code_block' && isMermaid(String(node.attrs.language ?? ''))) codes.push(node.textContent)
+      return true
+    })
+    const diagrams = codes.length ? await lightDiagrams(codes) : undefined
+    return buildExportHTML(currentDoc(), { fileName: fileName(doc.path), columnWidths: columns.snapshot(), diagrams })
+  },
+  // Word/Rich Text go through textutil, which drops images: diagrams stay as their source.
+  exportHTMLPlain: () => buildExportHTML(currentDoc(), { fileName: fileName(doc.path), columnWidths: columns.snapshot() }),
   plainText: () => {
     const current = currentDoc()
     return current ? buildPlainText(current) : ''
@@ -998,6 +1020,8 @@ window.mdv = {
 }
 
 installErrorForwarding()
+syncDiagramAppearance()
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncDiagramAppearance)
 post({ type: 'ready' })
 
 // ---------------------------------------------------------------------------

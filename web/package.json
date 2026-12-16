@@ -1,6 +1,6 @@
 {
   "name": "web",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -13,7 +13,8 @@
   "type": "commonjs",
   "dependencies": {
     "@milkdown/crepe": "7.25.0",
-    "@milkdown/kit": "7.25.0"
+    "@milkdown/kit": "7.25.0",
+    "mermaid": "12.4.1"
   },
   "devDependencies": {
     "esbuild": "0.27.0",

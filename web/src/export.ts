@@ -13,6 +13,7 @@ import exportCss from './export.css?raw'
 import themeCss from './theme.css?raw'
 import { parseWidths, sizeTable, tableKey } from './colwidths'
 import { inlineText } from './docinfo'
+import { diagramImage, isMermaid } from './mermaid'
 
 export interface ExportOptions {
   /** File name used for <title> when the document has no H1. */
@@ -21,6 +22,8 @@ export interface ExportOptions {
   document?: Document
   /** Display column widths by tableKey (`table-<index>-<columnCount>`, see colwidths.ts). */
   columnWidths?: Record<string, number[]>
+  /** Light-theme SVG by trimmed mermaid source (src/mermaid.ts lightDiagrams); those blocks become images. */
+  diagrams?: Map<string, string>
 }
 
 const ALLOWED_TAGS = new Set([
@@ -76,8 +79,11 @@ export function exportHTML(doc: PMNode | null, options: ExportOptions = {}): str
   if (doc) {
     const fragment = DOMSerializer.fromSchema(doc.type.schema).serializeFragment(doc.content, { document: ownerDoc })
     container.append(fragment)
+    // Matched before sanitize() strips data-language; replaced after it, so the sanitizer never sees the diagram images.
+    const diagrams = options.diagrams?.size ? matchDiagrams(container, options.diagrams) : []
     sanitize(container)
     applyTableLayout(container, options.columnWidths)
+    replaceDiagrams(container, diagrams, ownerDoc)
     doc.descendants((node) => {
       if (!title && node.type.name === 'heading' && Number(node.attrs.level) === 1) {
         title = inlineText(node).replace(/\s+/g, ' ').trim()
@@ -103,6 +109,31 @@ export function exportHTML(doc: PMNode | null, options: ExportOptions = {}): str
     '</html>',
     '',
   ].join('\n')
+}
+
+/** Mermaid <pre> blocks (by data-language, from the code_block toDOM) that have a rendered diagram. */
+function matchDiagrams(root: Element, diagrams: Map<string, string>): Array<{ pre: Element; svg: string }> {
+  const found: Array<{ pre: Element; svg: string }> = []
+  for (const pre of Array.from(root.querySelectorAll('pre'))) {
+    if (!isMermaid(pre.getAttribute('data-language'))) continue
+    const svg = diagrams.get((pre.textContent ?? '').trim())
+    if (svg) found.push({ pre, svg })
+  }
+  return found
+}
+
+/**
+ * Each matched <pre> becomes <div class="mdv-diagram"><img src="data:image/svg+xml;base64,...">. The SVG only ever
+ * lives inside an image, where it cannot run scripts or load anything.
+ */
+function replaceDiagrams(root: Element, found: Array<{ pre: Element; svg: string }>, ownerDoc: Document): void {
+  for (const { pre, svg } of found) {
+    if (!root.contains(pre)) continue
+    const box = ownerDoc.createElement('div')
+    box.className = 'mdv-diagram'
+    box.append(diagramImage(svg, 'mdv-diagram-light', ownerDoc))
+    pre.replaceWith(box)
+  }
 }
 
 /** Short unbreakable cells (dates, numbers) stay on one line; stored widths become a colgroup. */

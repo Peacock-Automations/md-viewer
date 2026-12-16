@@ -19,7 +19,7 @@ const fixtures = path.join(here, "fixtures");
 const outdir = path.join(web, "node_modules/.cache/mdv-phase3");
 
 await esbuild.build({
-  entryPoints: ["fidelity", "wikilink", "export", "settings", "colwidths"].map((n) => path.join(web, `src/${n}.ts`)),
+  entryPoints: ["fidelity", "wikilink", "export", "settings", "colwidths", "mermaid"].map((n) => path.join(web, `src/${n}.ts`)),
   outdir,
   bundle: true,
   format: "esm",
@@ -40,6 +40,7 @@ const { wikilink } = await import(path.join(outdir, "wikilink.mjs"));
 const { exportHTML, isShortToken } = await import(path.join(outdir, "export.mjs"));
 const { settingsCss, defaultPalette, themeTokens, modeTokens, safeColor, fontFamily, editorFlags, parseRgba, contrast } = await import(path.join(outdir, "settings.mjs"));
 const { parseWidths, sizeTable, tableKey } = await import(path.join(outdir, "colwidths.mjs"));
+const { isMermaid, mermaidConfig, errorMessage, luminance, svgDataUrl } = await import(path.join(outdir, "mermaid.mjs"));
 const { Editor, rootCtx, defaultValueCtx, editorViewCtx, serializerCtx } = await import("@milkdown/kit/core");
 const { commonmark } = await import("@milkdown/kit/preset/commonmark");
 const { gfm } = await import("@milkdown/kit/preset/gfm");
@@ -306,6 +307,70 @@ test("exportHTML applies column widths, keeps short tokens unbroken, stays scrip
   // Without widths: no colgroup, no sizing.
   const plain = exportHTML(d.view.state.doc, { fileName: "w.md", document });
   assert.doesNotMatch(plain, /<colgroup|mdv-sized"/);
+  assert.equal(d.save(), text);
+  await d.destroy();
+});
+
+// --- Mermaid diagrams (src/mermaid.ts) ---------------------------------------------------------
+
+test("mermaid: only mermaid/mmd fences have a preview language", () => {
+  for (const l of ["mermaid", "MERMAID", " mmd "]) assert.equal(isMermaid(l), true, l);
+  for (const l of ["", null, undefined, "js", "mermaidx", "graph"]) assert.equal(isMermaid(l), false, String(l));
+});
+
+test("mermaid: config is strict, no HTML labels, and directives cannot lower it", () => {
+  for (const theme of ["default", "dark"]) {
+    const c = mermaidConfig(theme);
+    assert.equal(c.securityLevel, "strict");
+    assert.equal(c.startOnLoad, false);
+    assert.equal(c.htmlLabels, false);
+    assert.equal(c.flowchart.htmlLabels, false);
+    assert.equal(c.theme, theme);
+    for (const key of ["secure", "securityLevel", "htmlLabels", "flowchart", "theme", "maxTextSize"]) assert.ok(c.secure.includes(key), key);
+  }
+});
+
+test("mermaid: error line keeps the parse position and what was expected, never the caret art", () => {
+  const msg = errorMessage(new Error("Parse error on line 3:\n...A --> \n---------^\nExpecting 'NODE_STRING', got 'EOF'"));
+  assert.equal(msg, "Parse error on line 3: Expecting 'NODE_STRING', got 'EOF'");
+  assert.equal(errorMessage("plain"), "plain");
+  assert.ok(errorMessage(new Error("x".repeat(500))).length <= 200);
+});
+
+test("mermaid: dark detection from the computed background", () => {
+  assert.ok(luminance("rgb(30, 30, 30)") < 0.2);
+  assert.ok(luminance("#ffffff") > 0.9);
+  assert.ok(luminance("rgba(255, 255, 255, 1)") > 0.9);
+  assert.equal(luminance("transparent"), null);
+});
+
+test("mermaid: svg data URL is base64 (no raw < > in the attribute) and round-trips UTF-8", () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><text>Café → ✓</text></svg>';
+  const url = svgDataUrl(svg);
+  assert.match(url, /^data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+$/);
+  assert.equal(Buffer.from(url.split(",")[1], "base64").toString("utf8"), svg);
+});
+
+test("exportHTML: a rendered mermaid block becomes an SVG image; others and failures stay code", async () => {
+  const text = "# D\n\n```mermaid\nflowchart TD\n  A --> B\n```\n\n```mermaid\nbroken\n```\n\n```js\nlet a = 1\n```\n";
+  const d = await open(text);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="40"><rect width="120" height="40"/></svg>';
+  const html = exportHTML(d.view.state.doc, { fileName: "d.md", document, diagrams: new Map([["flowchart TD\n  A --> B", svg]]) });
+  const imgs = html.match(/<img[^>]*>/g) ?? [];
+  assert.equal(imgs.length, 1);
+  assert.match(imgs[0], /class="mdv-diagram-light"/);
+  assert.match(imgs[0], /alt="Diagram"/);
+  assert.match(imgs[0], /src="data:image\/svg\+xml;base64,/);
+  assert.match(imgs[0], /max-width: 120px/);
+  assert.doesNotMatch(html, /<svg|<script|onerror/i);
+  assert.match(html, /<div class="mdv-diagram">/);
+  assert.match(html, /broken/);
+  assert.match(html, /let a = 1/);
+  // Without diagrams every block stays code (the Word/RTF path).
+  const plain = exportHTML(d.view.state.doc, { fileName: "d.md", document });
+  assert.doesNotMatch(plain, /<img/);
+  assert.equal((plain.match(/<pre/g) ?? []).length, 3);
+  // The document text is untouched by export.
   assert.equal(d.save(), text);
   await d.destroy();
 });

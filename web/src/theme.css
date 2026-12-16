@@ -1097,3 +1097,51 @@ body.mdv-typewriter .mdv-page {
     text-decoration-color: currentColor;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Mermaid diagrams (src/mermaid.ts). Each preview holds a light and a dark
+   rendering; html.mdv-dark-ui (effective appearance) picks one on screen, and
+   print/PDF always uses the light one like the rest of the document.
+   --------------------------------------------------------------------------- */
+.mdv-diagram {
+  text-align: center;
+  padding: 8px 0;
+}
+
+.mdv-diagram img {
+  display: inline-block;
+  width: 100%;
+  height: auto;
+}
+
+.mdv-diagram-dark {
+  display: none !important;
+}
+
+@media screen {
+  html.mdv-dark-ui .mdv-diagram-dark {
+    display: inline-block !important;
+  }
+
+  html.mdv-dark-ui .mdv-diagram-light {
+    display: none !important;
+  }
+}
+
+.mdv-diagram-error {
+  text-align: left;
+}
+
+.mdv-diagram-error-line {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--mdv-danger);
+}
+
+.mdv-diagram-error pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: var(--mdv-font-code);
+  font-size: 13px;
+  color: var(--mdv-text-2);
+}

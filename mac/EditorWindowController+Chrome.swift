@@ -180,7 +180,8 @@ extension EditorWindowController {
                 completion(Self.write(result, to: url))
             }
         case .docx, .rtf:
-            pageString("exportHTML", what: format.displayName) { [weak self] result in
+            // Diagrams stay as their mermaid source here: textutil keeps no SVG images.
+            pageString("exportHTMLPlain", what: format.displayName) { [weak self] result in
                 switch result {
                 case .failure(let error): completion(error)
                 case .success(let html):
